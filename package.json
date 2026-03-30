@@ -1,0 +1,8 @@
+{
+  "name": "lychee-chat",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
