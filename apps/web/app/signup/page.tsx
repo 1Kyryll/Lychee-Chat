@@ -7,13 +7,13 @@ import { Label } from "@/components/ui/label";
 import * as React from "react";
 import { useSignup } from "@/features/auth/hooks/useSignup";
 import validator from "validator";
+import { redirect } from "next/navigation";
 
 export default function Signup() {
     const [username, setUsername] = React.useState("");
     const [email, setEmail] = React.useState("");
     const [password, setPassword] = React.useState("");
     const [message, setMessage] = React.useState("");
-    const [isError, setIsError] = React.useState(false);
 
     const { mutate: signup } = useSignup();
     
@@ -23,16 +23,11 @@ export default function Signup() {
         signup(
             { username, email, password },
             {
-                onSuccess: (data) => { 
-                    setMessage(`Signup successful! You can now log in. Welcome, ${data.user?.username}!`);
-                    setUsername("");
-                    setEmail("");
-                    setPassword("");
-                    setIsError(false);
+                onSuccess: () => { 
+                    redirect("/chat");
                 },
                 onError: (error) => {
                     setMessage(error.message);
-                    setIsError(true);
                 }  
             }
         );
@@ -44,7 +39,7 @@ export default function Signup() {
                 <Card className="flex flex-col w-lg justify-center gap-6">
                     <h1 className="text-2xl text-center font-bold">Signup Page</h1>
                     {message && (
-                        <p className={`text-center text-md font-bold ${isError ? "text-red-500" : "text-foreground"}`}>
+                        <p className="text-center text-md font-bold text-red-500">
                             {message}
                         </p>
                     )}
@@ -66,10 +61,8 @@ export default function Signup() {
                             value={email} 
                             onChange={(e) => {
                                     if (!validator.isEmail(e.target.value) && e.target.value !== "") {
-                                        setIsError(true);
                                         setMessage("Please enter a valid email address.");
                                     } else {    
-                                        setIsError(false);
                                         setMessage("");
                                     }
                                     setEmail(e.target.value);

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import * as React from "react";
 import { useLogin } from "@/features/auth/hooks/useLogin";
+import { redirect } from "next/navigation";
 
 export default function Login() {
     const [username, setUsername] = React.useState("");
@@ -21,11 +22,8 @@ export default function Login() {
         login(
             { username, password },
             {
-                onSuccess: (data) => { 
-                    setMessage(`Login successful! Welcome, ${data.user?.username}!`);
-                    setUsername("");
-                    setPassword("");
-                    setIsError(false);
+                onSuccess: () => { 
+                    redirect("/chat");
                 },
                 onError: (error) => {
                     setMessage(error.message);
