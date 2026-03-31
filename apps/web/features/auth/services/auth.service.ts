@@ -25,3 +25,25 @@ export async function signup(username: string, email: string, password: string) 
 
     return { token, user };
 }
+
+export async function login(username: string, password: string) {
+    if (!username || !password) {
+        throw new Error("All fields are required");
+    }
+
+    const user = await User.findOne({ username });
+
+    if (!user) {
+        throw new Error("User not found");
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+    if (!isPasswordValid) {
+        throw new Error("Invalid password");
+    }
+
+    const token = await signToken({ userId: user._id });
+
+    return { token, user };
+}
+
