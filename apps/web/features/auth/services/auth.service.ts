@@ -1,8 +1,6 @@
 import User from "@packages/db/models/User";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-
-const SECRET_KEY = process.env.JWT_SECRET_KEY;
+import { signToken } from "@/lib/jwt";
 
 export async function signup(username: string, email: string, password: string) {
     if (!username || !email || !password) {
@@ -12,7 +10,7 @@ export async function signup(username: string, email: string, password: string) 
     const userExists = await User.findOne({ $or: [{ username }, { email }] });
     
     if (userExists) {
-        throw new Error("Username or email already exists");
+        throw new Error("User already exists");
     }
 
     const user = new User({
@@ -23,12 +21,7 @@ export async function signup(username: string, email: string, password: string) 
 
     await user.save();
 
-    const token = jwt.sign(
-        { userId: user._id }, 
-        SECRET_KEY!, 
-        { expiresIn: "7d" }
-    );
+    const token = await signToken({ userId: user._id });
 
     return { token, user };
 }
-
