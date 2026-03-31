@@ -5,12 +5,12 @@
   --font-figtree: "Figtree", sans-serif;
 
   --background: #FAF8F5;
-  --input-background: #FFFFFF;
+  --card-background: #FFFFFF;
   --secondary-background: #EAE5DF;
   --foreground: #2A221E;
 
   --primary: #B8667A;
-  --primary-hover: #F0E8EB;
+  --primary-hover: #B35470;
   --secondary: #519E6A;
 
   --muted: #9E8E83;
@@ -23,7 +23,7 @@
   --font-secondary: var(--font-figtree);
 
   --color-background: var(--background);
-  --color-input-background: var(--input-background);
+  --color-card-background: var(--card-background);
   --color-secondary-background: var(--secondary-background);
   --color-foreground: var(--foreground);
 
