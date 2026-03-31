@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 10, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/User/lychee-chat/apps/web/app/page.tsx"],"sourcesContent":["export default function Home() {\n  return (\n    <h1 className=\"text-4xl text-center font-bold\">Lychee Chat</h1>\n  );\n}\n"],"names":["Home","className"],"mappings":";;;;;;AAAe,SAASA;IACtB,qBACE,8OAAC;QAAGC,WAAU;kBAAiC;;;;;;AAEnD"}}]
-}
