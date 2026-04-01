@@ -21,7 +21,7 @@ export async function signup(username: string, email: string, password: string) 
 
     await user.save();
 
-    const token = await signToken({ userId: user._id });
+    const token = await signToken({ userId: user._id.toString() });
 
     return { token, user };
 }
@@ -42,7 +42,7 @@ export async function login(username: string, password: string) {
         throw new Error("Invalid password");
     }
 
-    const token = await signToken({ userId: user._id });
+    const token = await signToken({ userId: user._id.toString() });
 
     return { token, user };
 }
