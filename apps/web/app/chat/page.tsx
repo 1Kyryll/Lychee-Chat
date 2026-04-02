@@ -27,7 +27,7 @@ export default async function Chat() {
                     </Sidebar>
                 </SidebarProvider>
                 <div className="min-h-screen flex flex-col items-center flex-1">
-                    <h1 className="text-4xl text-center font-bold mt-5">Welcome {user.username}!</h1>
+                    <h1 className="text-4xl text-center font-bold mt-5">Welcome {user?.username}!</h1>
                 </div>
             </div>
         </div>
