@@ -22,7 +22,7 @@ export function useSignup() {
                 throw new Error(errorData.error || "Signup failed");
             }
 
-            return response.json();
+            return await response.json();
         },
     });
 }

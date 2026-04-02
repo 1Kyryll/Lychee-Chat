@@ -4,6 +4,7 @@ import * as React from "react";
 import { Input } from "./input";
 import { Search } from "lucide-react";
 import AddContact from "../AddContact";
+import ContactsList from "../ContactsList";
 
 const SidebarContext = React.createContext(null);
 
@@ -48,10 +49,10 @@ const SidebarHeader = () => {
     );
 }
 
-const SidebarContent = () => {
+const SidebarContent = ({ children }: { children: React.ReactNode }) => {
     return (
-        <div className="p-4">
-            <p>Contacts</p>
+        <div className="overflow-y-auto">
+            {children}
         </div>
     );
 }

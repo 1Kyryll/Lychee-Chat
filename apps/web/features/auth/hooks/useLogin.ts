@@ -21,7 +21,7 @@ export function useLogin() {
                 throw new Error(errorData.error || "Login failed");
             }
 
-            return response.json();
+            return await response.json();
         },
     });
 }
