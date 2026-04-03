@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectToDb from "@packages/db/mongoClient";
+import { connectToDb } from "@packages/db/mongoClient";
 import { addContact, getContacts } from "@/features/contact/services/contact.service";
 import { getCurrentUserId } from "@/lib/jwt";
 

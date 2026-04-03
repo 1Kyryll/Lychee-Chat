@@ -1,0 +1,7 @@
+{
+    "name": "@packages/redis",
+    "type": "module",
+    "dependencies": {
+        "ioredis": "^5.10.1"    
+    }
+}

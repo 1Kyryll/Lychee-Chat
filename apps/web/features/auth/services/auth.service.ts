@@ -1,6 +1,7 @@
 import User from "@packages/db/models/User";
 import bcrypt from "bcryptjs";
 import { signToken, getCurrentUserId } from "@/lib/jwt";
+import { User as UserType } from "@/lib/types";
 
 export async function signup(username: string, email: string, password: string) {
     if (!username || !email || !password) {
@@ -50,8 +51,11 @@ export async function getCurrentUser(token: string) {
     
     if (!userId) return null;
 
-    const user = await User.findById(userId).select("-passwordHash");
+    const user = await User
+        .findById(userId)
+        .select("-passwordHash")
+        .lean<UserType>();
     
-    return user;
+    return JSON.parse(JSON.stringify(user)) as UserType;
 }
 
