@@ -58,4 +58,3 @@ export async function getCurrentUser(token: string) {
     
     return JSON.parse(JSON.stringify(user)) as UserType;
 }
-
