@@ -1,6 +1,11 @@
 {
   "name": "ws",
+  "type": "module",
   "dependencies": {
+    "@packages/db": "*",
+    "@packages/redis": "*",
+    "@types/express": "^5.0.6",
+    "express": "^5.2.1",
     "socket.io": "^4.8.3"
   }
 }

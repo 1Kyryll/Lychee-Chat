@@ -1,0 +1,7 @@
+{
+    "name": "@packages/db",
+    "type": "module",
+    "dependencies": {
+        "mongoose": "9.3.3"
+    }
+}

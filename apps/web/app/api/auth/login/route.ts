@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { login } from "@/features/auth/services/auth.service";
-import connectToDb from "@packages/db/mongoClient";
+import { connectToDb } from "@packages/db/mongoClient";
 
 export async function POST(request: NextRequest) {
     try {

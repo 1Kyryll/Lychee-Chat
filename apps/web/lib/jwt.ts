@@ -18,3 +18,11 @@ export async function verifyToken(token: string) {
         return null;
     }
 }
+
+export async function getCurrentUserId(token: string) {
+    const payload = await verifyToken(token);
+    
+    if (!payload) return null;
+    
+    return payload.userId as string;
+}

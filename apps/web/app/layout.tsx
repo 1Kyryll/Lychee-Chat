@@ -17,7 +17,7 @@ export default function RootLayout({  children }: Readonly<{children: React.Reac
       lang="en"
       className={`h-full antialiased ${lora.className} ${figtree.className}`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col overflow-hidden">
         <ReactQueryProvider>
           {children}
         </ReactQueryProvider>

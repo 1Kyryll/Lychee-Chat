@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const DB_URI = process.env.DATABASE_URI;
 
-export default async function connectToDb() {
+export async function connectToDb() {
     if (!DB_URI) {
         throw new Error("DATABASE_URI is not defined in environment variables");
     }
