@@ -46,29 +46,30 @@ export default function ChatArea({ user }: { user: User }) {
     };
 
     return (
-        <div className="min-h-full flex flex-col items-center flex-1">
+
+    <div className="h-full flex flex-col items-center flex-1">
+        <div className="flex-1 overflow-y-auto flex flex-col items-center w-full">
             <h1 className="text-4xl text-center font-bold mt-5">Welcome {user?.username}!</h1>
-            <div className="flex-1 overflow-y-auto flex flex-col items-center w-full">
-                <p className="font-secondary font-semibold mb-5">Chat</p>
-                <div className="flex flex-col gap-3 w-4xl">
-                    {!chatMessages.length ? (
-                        <p className="font-secondary font-medium self-center">No messages yet.</p>
-                    ) : (
-                        chatMessages.map((msg, index) => (
-                            <Card 
-                                key={index} 
-                                className={`font-secondary p-3 flex flex-col gap-1
-                                    ${msg.senderId === user._id ? "self-end items-end" : "self-start items-start"}`}>
-                                <p>{msg.content}</p>    
-                                <span className="text-xs text-gray-500">
-                                    {new Date(msg.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
-                                </span>
-                            </Card>
-                        ))
-                    )}
-                </div>
-            </div> 
-            <div className="sticky bottom-10 w-4xl">
+            <p className="font-secondary font-semibold mb-5">Chat</p>
+            <div className="flex flex-col gap-3 w-4xl mb-3">
+                {!chatMessages.length ? (
+                    <p className="font-secondary font-medium self-center">No messages yet.</p>
+                ) : (
+                    chatMessages.map((msg, index) => (
+                        <Card
+                            key={index}
+                            className={`font-secondary p-3 flex flex-col gap-1
+                                ${msg.senderId === user._id ? "self-end items-end" : "self-start items-start"}`}>
+                            <p>{msg.content}</p>
+                            <span className="text-xs text-gray-500">
+                                {new Date(msg.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                        </Card>
+                    ))
+                )}
+            </div>
+        </div>
+        <div className="w-4xl py-4 relative">
                 <TextArea
                     placeholder="Type your message..."
                     className="pr-15"
@@ -79,7 +80,7 @@ export default function ChatArea({ user }: { user: User }) {
                     variant="default" 
                     size="icon"
                     onClick={handleSendMessage} 
-                    className="absolute right-2 top-1/2 -translate-y-1/2 focus:outline-none">
+                    className="absolute top-1/2 right-2 -translate-y-1/2 focus:outline-none">
                         <Send size={16}/>
                 </Button>
             </div>

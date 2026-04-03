@@ -28,9 +28,9 @@ export default async function Chat() {
     const initialContacts = await getContacts(user._id) as Contact[];
 
     return (
-        <div className="flex flex-col">
+        <div className="flex flex-col h-screen overflow-hidden">
             <Header/>
-            <div className="flex h-screen">
+            <div className="flex flex-1 overflow-hidden">
                 <ChatProvider>
                     <SidebarProvider>
                         <Sidebar>
