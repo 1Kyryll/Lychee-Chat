@@ -20,7 +20,7 @@ export default function ChatArea({ user }: { user: User }) {
         const messageHandler = (newMessage: Message) => {
             if (newMessage.chat !== chatId) return;
             setChatMessages((prev) => [...prev, newMessage]); 
-            console.log("New message received:", newMessage.content);
+            console.log("New message received:", newMessage);
         };
 
         const loadInitialMessages = async () => {
