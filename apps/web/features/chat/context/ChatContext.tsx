@@ -25,12 +25,13 @@ export const useChatContext = () => {
     return ctx;
 };
 
+
+const socket = io("http://localhost:4000", {
+    autoConnect: false,
+});
+
 export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
     const [chatId, setChatId] = useState<string | null>(null);
-
-    const socket = io("http://localhost:4000", {
-        autoConnect: false,
-    });
 
     useEffect(() => {
         socket.connect();

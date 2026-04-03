@@ -36,14 +36,14 @@ connectToDb().then(() => {
         socket.on("message:send", async ({ chatId, senderId, content }) => {
             const message = await Message.create({ 
                 chat: chatId, 
-                sender: senderId, 
+                senderId: senderId, 
                 content: content 
             });
             console.log(`Message ${message.content} sent in chat ${chatId} by ${senderId}: ${content}`);
             await publish("chat:message", {
                 _id: message._id.toString(),
                 chat: message.chat.toString(),
-                senderId: message.sender.toString(),
+                senderId: message.senderId.toString(),
                 content: message.content,
                 createdAt: message.createdAt.toISOString()
             });
