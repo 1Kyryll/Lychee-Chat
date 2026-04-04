@@ -1,3 +1,4 @@
+import { deleteChat } from "@/features/chat/services/chat.service";
 import Contact from "@packages/db/models/Contact";
 import User from "@packages/db/models/User";
 import { setCache, getCache, invalidateCache, cacheKeys } from "@packages/redis/redisCache";
@@ -60,4 +61,29 @@ export async function getContacts(ownerId: string) {
     console.log("Contacts from DB for ownerId:", ownerId);
 
     return JSON.parse(JSON.stringify(contacts));
+}
+
+export async function deleteContact(contactId: string, ownerId: string) {
+    const contact = await Contact.findById(contactId);
+
+    if (!contact) {
+        throw new Error("Contact not found");
+    }
+
+    const contactUserId = contact.user.toString();
+
+    await Contact.deleteMany({
+        $or: [
+            { _id: contactId },
+            { owner: contact.user, user: contact.owner },
+            { owner: contact.owner, user: contact.user }
+        ]
+    });
+
+    await invalidateCache(cacheKeys.contact(ownerId, contactUserId));
+    await invalidateCache(cacheKeys.contacts(ownerId));
+
+    await deleteChat(undefined, [ownerId, contactUserId]);
+
+    return true;
 }
