@@ -12,9 +12,8 @@ export async function addContactAction(
     prevState: ActionState,
     formData: FormData
 ): Promise<ActionState> {
-    const username = formData.get("username") as string;
-
-    if (!username) return { error: "Username is required" };
+    const username = formData.get("username");
+    if (!username || typeof username !== "string") return { error: "Username is required" };
 
     try {
         const token = (await cookies()).get("token")?.value;
