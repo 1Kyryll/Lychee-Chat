@@ -1,8 +1,8 @@
-import { redisClient } from "./redisClient";
+import { redisPubSubClient } from "./redisClient";
 
 export async function publish(channel: string, payload: any) {
     try {
-        await redisClient.publish(channel, JSON.stringify(payload));
+        await redisPubSubClient.publish(channel, JSON.stringify(payload));
     } catch (error) {
         console.error("Error publishing message to Redis:", error);
         throw error;
@@ -11,7 +11,7 @@ export async function publish(channel: string, payload: any) {
 
 export async function subscribe(channel: string, callback: (payload: any) => void) {
     try {
-        const subscriber = redisClient.duplicate();
+        const subscriber = redisPubSubClient.duplicate();
         await subscriber.subscribe(channel);
         subscriber.on("message", (chan, payload) => {
             if (chan === channel) {
