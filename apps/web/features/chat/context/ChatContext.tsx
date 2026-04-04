@@ -2,17 +2,22 @@
 
 import { createContext, useState, useContext, useEffect } from "react";
 import io from "socket.io-client";
+import { Message } from "@/lib/types";
 
 type ChatContextType = {
     socket: ReturnType<typeof io> | null;
     chatId: string | null;
     setChatId: (chatId: string | null) => void;
+    chatMessages: Message[];
+    setChatMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 }
 
 const ChatContext = createContext<ChatContextType>({
     socket: null,
     chatId: null,
     setChatId: () => {},
+    chatMessages: [],
+    setChatMessages: () => {},
 });
 
 export const useChatContext = () => {
@@ -32,6 +37,7 @@ const socket = io("http://localhost:4000", {
 
 export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
     const [chatId, setChatId] = useState<string | null>(null);
+    const [chatMessages, setChatMessages] = useState<Message[]>([]);
 
     useEffect(() => {
         socket.connect();
@@ -43,10 +49,10 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         return () => {
             socket.disconnect();
         }
-    });
-    
+    }, []);
+
     return (
-        <ChatContext.Provider value={{ socket, chatId, setChatId }}>
+        <ChatContext.Provider value={{ socket, chatId, setChatId, chatMessages, setChatMessages }}>
             {children}
         </ChatContext.Provider>
     );

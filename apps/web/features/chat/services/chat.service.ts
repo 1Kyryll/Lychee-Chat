@@ -1,7 +1,7 @@
 import Chat from "@packages/db/models/Chat";
 import Message from "@packages/db/models/Message";
 import { Message as MessageType } from "@/lib/types";
-import { getCache, setCache, cacheKeys } from "@packages/redis/redisCache";
+import { getCache, setCache, cacheKeys, invalidateCache } from "@packages/redis/redisCache";
 
 export async function createChat(members: string[]) {
     if (members.length < 2) {
@@ -37,4 +37,26 @@ export async function getChatMessages(chatId: string) {
     }
 
     return JSON.parse(JSON.stringify(messages)) as MessageType[];
+}
+
+export async function deleteChat(chatId?: string, members?: string[]) {
+    const chat = await Chat.findOne(chatId 
+        ? { _id: chatId } 
+        : { members: 
+            { 
+                $all: members, 
+                $size: members!.length 
+            } 
+        });
+
+    if (!chat) {
+        throw new Error("Chat not found");
+    }
+
+    await Message.deleteMany({ chat: chat._id });
+    await Chat.findByIdAndDelete(chat._id);
+
+    await invalidateCache(cacheKeys.chatMessages(chat._id.toString()));
+
+    return true;
 }
