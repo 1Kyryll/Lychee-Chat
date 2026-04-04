@@ -1,6 +1,7 @@
 import Chat from "@packages/db/models/Chat";
 import Message from "@packages/db/models/Message";
 import { Message as MessageType } from "@/lib/types";
+import { getCache, setCache, cacheKeys } from "@packages/redis/redisCache";
 
 export async function createChat(members: string[]) {
     if (members.length < 2) {
@@ -19,9 +20,21 @@ export async function getChatMessages(chatId: string) {
         throw new Error("Chat not found");
     }
 
+    const cache = await getCache(cacheKeys.chatMessages(chatId));
+
+    if (cache) {
+        console.log("Messages from CACHE for chatId:", chatId);
+        return cache;
+    }
+
     const messages = await Message
         .find({ chat: chatId }).sort({ createdAt: 1 })
         .lean<MessageType[]>();
+
+    if (messages.length > 0) {
+        await setCache(cacheKeys.chatMessages(chatId), messages);
+        console.log("Messages from DB for chatId:", chatId);
+    }
 
     return JSON.parse(JSON.stringify(messages)) as MessageType[];
 }

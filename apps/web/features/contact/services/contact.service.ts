@@ -1,5 +1,6 @@
 import Contact from "@packages/db/models/Contact";
 import User from "@packages/db/models/User";
+import { setCache, getCache, invalidateCache, cacheKeys } from "@packages/redis/redisCache";
 
 export async function addContact(username: string, ownerId: string) {
     if (!username) {
@@ -35,15 +36,28 @@ export async function addContact(username: string, ownerId: string) {
 
     await ownerContact.populate("user", "username");
 
+    await invalidateCache(cacheKeys.contact(ownerId, user._id.toString()));
+    await invalidateCache(cacheKeys.contacts(ownerId));
+
     return JSON.parse(JSON.stringify(ownerContact));
 }
 
 export async function getContacts(ownerId: string) {
+    const cache = await getCache(cacheKeys.contacts(ownerId));
+
+    if (cache) {
+        console.log("Contacts from CACHE for ownerId:", ownerId);
+        return cache;
+    }
+
     const contacts = await Contact.find({ owner: ownerId }).populate("user", "username").lean();
 
     if (contacts.length === 0) {
         return []; 
     }
+
+    await setCache(cacheKeys.contacts(ownerId), contacts);
+    console.log("Contacts from DB for ownerId:", ownerId);
 
     return JSON.parse(JSON.stringify(contacts));
 }
