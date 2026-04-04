@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Contact } from "@/lib/types";
 import { Button } from "./ui/button";
 import { useChatContext } from "@/features/chat/context/ChatContext";
@@ -10,6 +11,7 @@ import { deleteContactAction } from "@/features/contact/actions/contact.actions"
 
 export default function ContactsList({ contacts, user }: { contacts: Contact[], user: User }) {
     const { socket, setChatMessages } = useChatContext();
+    const [deleteError, setDeleteError] = React.useState<string | null>(null);
 
     const handleContactClick = (contact: Contact) => {
         socket?.emit("chat:join", {
@@ -22,11 +24,19 @@ export default function ContactsList({ contacts, user }: { contacts: Contact[], 
 
     const handleContactDelete = async (contactId: string) => {
         setChatMessages([]);
-        await deleteContactAction(contactId);
+        setDeleteError(null);
+        try {
+            await deleteContactAction(contactId);
+        } catch (error) {
+            setDeleteError(error instanceof Error ? error.message : "Failed to delete contact");
+        }
     };
 
     return (
         <div className="flex flex-col">
+            {deleteError && (
+                <p className="text-red-500 text-sm px-2 py-1">{deleteError}</p>
+            )}
             {contacts?.map((contact: Contact) => (
                 <div key={contact._id} className="flex justify-between items-center border-b px-2 border-border group">
                     <Button
