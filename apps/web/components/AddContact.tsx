@@ -16,6 +16,7 @@ import { useActionState } from "react";
 
 export default function AddContact() {
     const [open, setOpen] = React.useState(false);
+    const [dialogKey, setDialogKey] = React.useState(0);
     const [state, formAction, pending] = useActionState(addContactAction, null);
 
     // Close dialog when action succeeds (state becomes null after a submission)
@@ -33,6 +34,7 @@ export default function AddContact() {
     return (
         <Dialog open={open} onOpenChange={(next) => {
             setOpen(next);
+            if (next) setDialogKey(k => k + 1);  // increment key on open to reset form state
         }}>
             <DialogTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -46,7 +48,7 @@ export default function AddContact() {
                         <p className="text-red-500 font-bold text-center">{state.error}</p>
                     )}
                 </DialogHeader>
-                <form ref={formRef} action={formAction}>
+                <form key={dialogKey} ref={formRef} action={formAction}>
                     <Input name="username" placeholder="Search user..." />
                     <Button
                         variant="default"
