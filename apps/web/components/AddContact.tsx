@@ -2,67 +2,59 @@
 
 import { UserPlus } from "lucide-react";
 import { Button } from "./ui/button";
-import { 
-    Dialog, 
-    DialogTrigger, 
-    DialogContent, 
-    DialogHeader, 
-    DialogTitle 
+import {
+    Dialog,
+    DialogTrigger,
+    DialogContent,
+    DialogHeader,
+    DialogTitle
 } from "./ui/dialog";
 import { Input } from "./ui/input";
-import { useContact } from "@/features/contact/hooks/useContact";
+import { addContactAction } from "@/features/contact/actions/contact.actions";
 import * as React from "react";
+import { useActionState } from "react";
 
 export default function AddContact() {
     const [open, setOpen] = React.useState(false);
-    const [username, setUsername] = React.useState("");
-    const [error, setError] = React.useState("");
+    const [state, formAction, pending] = useActionState(addContactAction, null);
 
-    const { mutate: addContact } = useContact();
+    // Close dialog when action succeeds (state becomes null after a submission)
+    const formRef = React.useRef<HTMLFormElement>(null);
+    const prevPendingRef = React.useRef(false);
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        addContact({ username },
-            {
-                onSuccess: () => {
-                    setOpen(false);
-                    setError("");
-                    setUsername("");
-                },
-                onError: (error) => {
-                    setError(error.message);
-                }
-            }
-        );
-    };
+    React.useEffect(() => {
+        if (prevPendingRef.current && !pending && !state?.error) {
+            setOpen(false);
+            formRef.current?.reset();
+        }
+        prevPendingRef.current = pending;
+    }, [pending, state]);
 
     return (
-        <Dialog open={open} onOpenChange={() => {
-            setOpen(!open); 
-            setError("");
-            setUsername("");
+        <Dialog open={open} onOpenChange={(next) => {
+            setOpen(next);
         }}>
             <DialogTrigger asChild>
                 <Button variant="ghost" size="icon">
-                    <UserPlus size={16}/>
+                    <UserPlus size={16} />
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>
-                        Add Contact
-                    </DialogTitle>
-                    {error && <p className="text-red-500 font-bold text-center">{error}</p>}
+                    <DialogTitle>Add Contact</DialogTitle>
+                    {state?.error && (
+                        <p className="text-red-500 font-bold text-center">{state.error}</p>
+                    )}
                 </DialogHeader>
-                <form onSubmit={handleSubmit}>
-                    <Input placeholder="Search user..." onChange={(e) => setUsername(e.target.value)}/>
+                <form ref={formRef} action={formAction}>
+                    <Input name="username" placeholder="Search user..." />
                     <Button
                         variant="default"
                         className="mt-4 w-full"
                         type="submit"
-                        >
-                        Add Contact
+                        disabled={pending}
+                    >
+                        {pending ? "Adding..." : "Add Contact"}
                     </Button>
                 </form>
             </DialogContent>
