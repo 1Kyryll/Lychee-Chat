@@ -9,7 +9,7 @@ COPY apps/ws/package.json ./apps/ws/
 COPY packages/db/package.json ./packages/db/
 COPY packages/redis/package.json ./packages/redis/
 
-RUN npm ci --omit=dev
+RUN npm ci
 
 # Builder stage
 FROM node:20-alpine AS builder
