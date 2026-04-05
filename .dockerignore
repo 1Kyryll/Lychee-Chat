@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+**/*.log
+.git
+.gitignore
+.env
+.env.*
+nginx
+*.md
