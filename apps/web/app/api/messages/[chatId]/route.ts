@@ -2,7 +2,7 @@ import { getChatMessages } from "@/features/chat/services/chat.service";
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDb } from "@packages/db/mongoClient";
 
-export async function GET(request: NextRequest, { params }: { params: { chatId: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ chatId: string }> }) {
     try {
         await connectToDb();
 

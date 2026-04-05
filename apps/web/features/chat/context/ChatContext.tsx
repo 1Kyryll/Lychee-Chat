@@ -31,7 +31,7 @@ export const useChatContext = () => {
 };
 
 
-const socket = io("http://localhost:4000", {
+const socket = io(process.env.NEXT_PUBLIC_WS_URL || "http://localhost:4000", {
     autoConnect: false,
 });
 

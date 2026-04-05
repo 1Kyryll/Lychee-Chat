@@ -32,14 +32,20 @@ export async function addContactAction(
     return null;
 }
 
-export async function deleteContactAction(contactId: string): Promise<void> {
-    const token = (await cookies()).get("token")?.value;
-    if (!token) return;
+export async function deleteContactAction(contactId: string): Promise<ActionState> {
+    try {
+        const token = (await cookies()).get("token")?.value;
+        if (!token) return { error: "Unauthorized" };
 
-    const ownerId = await getCurrentUserId(token);
-    if (!ownerId) return;
+        const ownerId = await getCurrentUserId(token);
+        if (!ownerId) return { error: "Unauthorized" };
 
-    await connectToDb();
-    await deleteContact(contactId, ownerId);
-    revalidatePath("/chat");
+        await connectToDb();
+        await deleteContact(contactId, ownerId);
+        revalidatePath("/chat");
+    } catch (error) {
+        return { error: error instanceof Error ? error.message : "An unexpected error occurred" };
+    }
+
+    return null;
 }
