@@ -22,10 +22,10 @@ export default function ChatArea({ user }: { user: User }) {
             console.log("New message received:", newMessage.content);
         };
 
-        const loadInitialMessages = async () => {
-            const res = await fetch(`/api/messages/${chatId}`);
+        const loadInitialMessages = async ({ chatId: incomingChatId }: { chatId: string }) => {
+            const res = await fetch(`/api/messages/${incomingChatId}`);
             const data = await res.json();
-            setChatMessages(data.messages);
+            setChatMessages(data.messages ?? []);
         };
 
         socket.on("chat:joined", loadInitialMessages);
@@ -50,7 +50,7 @@ export default function ChatArea({ user }: { user: User }) {
             <div className="flex-1 overflow-y-auto flex flex-col items-center w-full">
                 <p className="font-secondary font-semibold mb-5">Chat</p>
                 <div className="flex flex-col gap-3 w-4xl">
-                    {!chatMessages.length ? (
+                    {!chatMessages?.length ? (
                         <p className="font-secondary font-medium self-center">No messages yet.</p>
                     ) : (
                         chatMessages.map((msg, index) => (
