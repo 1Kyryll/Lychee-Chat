@@ -21,6 +21,9 @@ else
   echo "WARNING: no .env found at $PROJECT_ROOT/.env — containers may fail to start"
 fi
 
-echo "==> Starting docker compose (--build) ..."
+echo "==> Building images ..."
 cd "$STAGING"
-docker compose up --build "$@"
+BUILDKIT_PROGRESS=plain docker compose build
+
+echo "==> Starting containers ..."
+docker compose up "$@"
