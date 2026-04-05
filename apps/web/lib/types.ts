@@ -11,3 +11,11 @@ export type Message = {
     content: string;
     createdAt: string;
 }
+
+export type Contact = {
+    _id: string;
+    user: {
+        _id: string;
+        username: string;
+    };
+};

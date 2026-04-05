@@ -6,7 +6,7 @@ import { Header } from "@/components/ui/header";
 import { Sidebar, SidebarProvider, SidebarHeader, SidebarContent } from "@/components/ui/sidebar";
 import ContactsList from "@/components/ContactsList";
 import { getContacts } from "@/features/contact/services/contact.service";
-import { Contact } from "@/features/contact/hooks/useGetContacts";
+import { Contact } from "@/lib/types";
 import ChatArea from "@/components/ChatArea";
 import { ChatProvider } from "@/features/chat/context/ChatContext";
 
@@ -25,7 +25,7 @@ export default async function Chat() {
         redirect("/login");
     }
 
-    const initialContacts = await getContacts(user._id) as Contact[];
+    const contacts = await getContacts(user._id) as Contact[];
 
     return (
         <div className="flex flex-col h-screen overflow-hidden">
@@ -36,8 +36,8 @@ export default async function Chat() {
                         <Sidebar>
                             <SidebarHeader />
                             <SidebarContent>
-                                <ContactsList 
-                                    initialContacts={initialContacts} 
+                                <ContactsList
+                                    contacts={contacts}
                                     user={user} />
                             </SidebarContent>
                         </Sidebar>

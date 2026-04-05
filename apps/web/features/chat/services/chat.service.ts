@@ -40,17 +40,17 @@ export async function getChatMessages(chatId: string) {
 }
 
 export async function deleteChat(chatId?: string, members?: string[]) {
-    const chat = await Chat.findOne(chatId 
-        ? { _id: chatId } 
-        : { members: 
-            { 
-                $all: members, 
-                $size: members!.length 
-            } 
+    const chat = await Chat.findOne(chatId
+        ? { _id: chatId }
+        : { members:
+            {
+                $all: members,
+                $size: members!.length
+            }
         });
 
     if (!chat) {
-        throw new Error("Chat not found");
+        return false;
     }
 
     await Message.deleteMany({ chat: chat._id });
