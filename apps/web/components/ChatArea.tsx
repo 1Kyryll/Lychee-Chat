@@ -1,12 +1,19 @@
 "use client";
 
-import { Send } from "lucide-react";
+import { Send, Plus, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { TextArea } from "./ui/textArea";
 import { Message, User } from "@/lib/types";
 import { useChatContext } from "@/features/chat/context/ChatContext";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Card from "./ui/card";
+import { Input } from "./ui/input";
+import Image from "next/image";
+
+type ImageType = {
+    file: File; 
+    preview: string;
+}
 
 export default function ChatArea({ user }: { user: User }) {
     const [message, setMessage] = useState("");
@@ -44,6 +51,31 @@ export default function ChatArea({ user }: { user: User }) {
         }
     };
 
+    const [images, setImages] = useState<ImageType[]>([]);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    const handleAddMedia = () => {
+        fileInputRef.current?.click();
+    }
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files ?? []);
+
+        const imagesPreviews: ImageType[] = files.map(file => ({
+            file, 
+            preview: URL.createObjectURL(file) 
+        }));
+
+        setImages((prev) => [...prev, ...imagesPreviews]);
+        
+        e.target.value = "";
+    } 
+
+    const handleRemoveImage = (index: number) => {
+        URL.revokeObjectURL(images[index].preview);
+        setImages(prev => prev.filter((_, i) => i !== index));
+    }
+
     return (
         <div className="min-h-full flex flex-col items-center flex-1">
             <h1 className="text-4xl text-center font-bold mt-5">Welcome {user?.username}!</h1>
@@ -68,19 +100,58 @@ export default function ChatArea({ user }: { user: User }) {
                 </div>
             </div> 
             <div className="sticky bottom-10 w-4xl">
-                <TextArea
-                    placeholder="Type your message..."
-                    className="pr-15"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                />
-                <Button 
-                    variant="default" 
-                    size="icon"
-                    onClick={handleSendMessage} 
-                    className="absolute right-2 top-1/2 -translate-y-1/2 focus:outline-none">
-                        <Send size={16}/>
-                </Button>
+                <div className="relative rounded-lg border-2 border-border bg-background">
+                    {images.length > 0 && (
+                        <div className="flex gap-2 p-2 pb-0 overflow-x-auto">
+                            {images.map((image, index) => (
+                                <div key={index} className="relative shrink-0">
+                                    <Image
+                                        width={80}
+                                        height={80}
+                                        src={image.preview}
+                                        alt={`preview-${index}`}
+                                        className="w-20 h-20 rounded object-cover"
+                                    />
+                                    <button
+                                        onClick={() => handleRemoveImage(index)}
+                                        className="absolute -top-1.5 -right-1.5 font-bold bg-card-background text-destructive-foreground rounded-full p-0.5 cursor-pointer">
+                                        <X size={14}/>
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    <div className="relative">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="absolute left-2 top-1/2 -translate-y-1/2 focus:outline-none"
+                            onClick={handleAddMedia}
+                            >
+                            <Plus size={16}/>
+                        </Button>
+                        <Input
+                            type="file"
+                            ref={fileInputRef}
+                            accept="image/*"
+                            multiple
+                            onChange={handleChange}
+                            className="hidden"/>
+                        <TextArea
+                            placeholder="Type your message..."
+                            className="pr-15 pl-12 border-0 focus-visible:ring-0"
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
+                        />
+                        <Button
+                            variant="default"
+                            size="icon"
+                            onClick={handleSendMessage}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 focus:outline-none">
+                                <Send size={16}/>
+                        </Button>
+                    </div>
+                </div>
             </div>
         </div>
     );
