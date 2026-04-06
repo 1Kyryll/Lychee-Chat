@@ -42,7 +42,7 @@ export default function ChatArea({ user }: { user: User }) {
             socket.off("chat:joined", loadInitialMessages);
             socket.off("message:new", messageHandler); 
         };
-    }, [socket, chatId]); 
+    }, [socket, chatId, setChatMessages]); 
 
     const handleSendMessage = async () => {
         if ((!message.trim() && images.length === 0) || !chatId) return;

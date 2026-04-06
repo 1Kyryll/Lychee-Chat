@@ -21,6 +21,7 @@ Real-time chat application built with Next.js and Socket.IO.
 ### Infrastructure
 - **Docker** + **Docker Compose** (containerized deployment)
 - **Nginx** (reverse proxy)
+- **BullMQ** + **sharp** (background image processing)
 
 ## Architecture
 
@@ -41,6 +42,28 @@ Monorepo managed with **npm workspaces**.
 3. Messages are saved to MongoDB and published to Redis
 4. Redis pub/sub broadcasts messages to all connected clients in the room
 5. Contact lists and message history are cached in Redis
+
+### BullMQ — Background Image Processing
+
+When a user sends images in a chat message, the WebSocket server handles them in two phases:
+
+1. **Immediate save & broadcast** — The raw images are converted to base64 data URIs, saved to the message in MongoDB, and included in the real-time Socket.IO broadcast. This means all clients see the images instantly.
+
+2. **Async compression via BullMQ** — A job is queued for each image on the `processMedia` queue. A BullMQ worker (`apps/ws/workers/media.worker.ts`) picks up each job, compresses the image using **sharp** (quality 70, preserving the original format), and replaces the uncompressed base64 in MongoDB with the compressed version using `$set` on the specific array index.
+
+```
+Client sends image
+    -> message.send handler converts to base64, saves to MongoDB, broadcasts via Redis pub/sub
+    -> addMediaJob() enqueues a job per image with { messageId, index, buffer, mimeType }
+    -> media.worker picks up the job, compresses with sharp, overwrites media[index] in MongoDB
+```
+
+The queue and worker both use a dedicated Redis connection with `maxRetriesPerRequest: null` (required by BullMQ for its blocking commands). Jobs retry up to 3 times with exponential backoff and are removed on completion or failure.
+
+Key files:
+- `apps/ws/queues/media.queue.ts` — Queue definition and `addMediaJob` helper
+- `apps/ws/workers/media.worker.ts` — Worker that compresses images with sharp
+- `apps/ws/events/message.send.ts` — Event handler that saves, broadcasts, and enqueues
 
 ## Running with Docker Compose
 
