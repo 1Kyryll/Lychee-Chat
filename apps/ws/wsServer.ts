@@ -4,6 +4,7 @@ import { Server } from "socket.io";
 import { connectToDb } from "@packages/db/mongoClient";
 import { subscribe } from "@packages/redis/pubsub";
 import { registerEvents } from "./events/events";
+import "./workers/media.worker";
 
 const PORT = process.env.PORT || 4000;
 

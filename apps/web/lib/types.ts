@@ -9,6 +9,7 @@ export type Message = {
     chat: string;
     senderId: string;
     content: string;
+    media?: string[];
     createdAt: string;
 }
 
